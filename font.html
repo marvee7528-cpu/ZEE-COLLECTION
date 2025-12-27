@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ZEE'S THRIFT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: #f5f5f7;
+      color: #222;
+    }
+
+    .navbar {
+      background: #ffffff;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+    }
+
+    .logo span {
+      color: #e91e63;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #444;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background: #e91e63;
+      transition: width 0.2s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      background: #e91e63;
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+    }
+
+    .hero {
+      padding: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+    }
+
+    .hero-text p {
+      font-size: 0.98rem;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #ffe4ef;
+      color: #c2185b;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    #checkout-form {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .form-id{
+        padding: 8px 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: #e91e63;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-radius: 999px;
+      border: 1px solid #e91e63;
+      color: #e91e63;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .hero-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .hero-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .hero-card ul {
+      list-style: none;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .hero-card li {
+      margin-bottom: 6px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1.8fr);
+      gap: 20px;
+      padding: 0 40px 40px;
+      align-items: flex-start;
+    }
+
+    .products-section {
+      margin-top: 10px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-image {
+      background: linear-gradient(135deg, #ffe6f0, #f5f5ff);
+      border-radius: 12px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: #c2185b;
+      margin-bottom: 10px;
+    }
+
+    .product-name {
+      font-size: 0.97rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .product-desc {
+      font-size: 0.82rem;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .price {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #222;
+    }
+
+    .price span {
+      font-size: 0.8rem;
+      color: #666;
+      font-weight: 500;
+      margin-left: 2px;
+    }
+
+    .btn-add {
+      background: #111827;
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .btn-add:hover {
+      opacity: 0.9;
+    }
+
+    .cart {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 90px;
+    }
+
+    .cart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .cart-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .cart-body {
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 8px;
+    }
+
+    .cart-empty {
+      font-size: 0.85rem;
+      color: #777;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 10px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #eee;
+      font-size: 0.85rem;
+    }
+
+    .cart-item-name {
+      font-weight: 500;
+    }
+
+    .cart-item-qty {
+      font-size: 0.78rem;
+      color: #555;
+    }
+
+    .cart-item-price {
+      font-weight: 600;
+      text-align: right;
+      font-size: 0.85rem;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    .cart-btn {
+      border: none;
+      background: #f3f4f6;
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .cart-footer {
+      border-top: 1px solid #f1f1f1;
+      padding-top: 8px;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .cart-row strong {
+      font-size: 0.9rem;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      margin-top: 8px;
+      background: #10b981;
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-checkout:hover {
+      opacity: 0.95;
+    }
+
+    .note {
+      font-size: 0.75rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 0 24px 24px;
+      }
+
+      .cart {
+        position: static;
+      }
+
+      .navbar {
+        padding: 12px 20px;
+      }
+      .checkout-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+.form-id{
+  position: fixed;
+  background-color:#c2185b;
+  display: none;
+  margin: auto;
+  border-radius: 0%;
+}
+
+.checkout-backdrop.show {
+  display: flex;
+}
+
+.checkout-modal {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 300px;
+}
+
+}
+  </style>
+</head>
+<body style="background-color: lightblue;">
+    <div class="checkout-backdrop" id="checkout-backdrop">
+  <div class="checkout-modal">
+    <div class="checkout-header">
+      <div class="checkout-title">ZEE'S THRIFT</div>
+      <button class="checkout-close" onclick="closeCheckout()">×</button>
+    </div>
+
+    <form id="checkout-form" onsubmit="submitOrder(event)">
+      <input type="text" id="full-name" placeholder="Your name" required>
+      <input type="tel" id="phone" placeholder="Phone number" required>
+      <input type="text" id="location" placeholder="Delivery location" required>
+
+      <select id="payment-method" required>
+        <option value="">Select payment</option>
+        <option value="momo">Mobile Money</option>
+        <position value="telecel">telecel</position>
+        <position value="Bank account">aGBC Bank</position>
+        <option value="cod">Cash on delivery</option>
+      </select>
+
+      <button type="submit">Place Order</button>
+      <button type="Track your order">view</button>
+    </form>
+  </div>
+</div>
+  <header class="navbar">
+    <div class="logo">
+      ZEE'S <span>COLLECTION</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#shop">Shop</a>
+      <a href="#new">New Arrivals</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="cart-icon">
+      Cart
+      <span class="cart-count" id="cart-count">0</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-badge" back-ground-color:orange; >ZEE'S COLLECTION • Made for queens and King</div>
+      <h1>Trendy fashion in Ghanaian Cedis (GHS)</h1>
+      <p>
+        Shop beautiful dresses, bags and accessories from ZEE'S COLLECTION.
+        Secure orders, fast delivery and prices clearly displayed in Ghana
+        cedis (GHS). <style background-color: red; > </style>
+      </p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="scrollToShop()">Start shopping</button>
+        <button class="btn-outline">View new arrivals</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h2>Today’s highlight</h2>
+      <ul>
+        <li>✓ Free delivery in UCC campus on orders above GHS 250</li>
+        <li>✓ Pay on delivery available</li>
+        <li>✓ Mobile Money (MoMo) payments supported</li>
+      </ul>
+    </div>
+  </section>
+
+  <main class="layout" id="shop">
+    <section class="products-section">
+      <h2 class="section-title">Featured products</h2>
+
+      <div class="products-grid">
+        <article class="product-card">
+          <div class="product-image">
+            Floral Summer Dress
+          </div>
+          <div>
+            <div class="product-name">Floral Summer Dress</div>
+            <div class="product-desc">Lightweight dress perfect for campus and outings.</div>
+            <div class="product-bottom">
+              <div class="price">GHS 180<span>/ piece</span></div>
+              <button
+                class="btn-add"
+                data-name="Floral Summer Dress"
+                data-price="180"
+              >
+                Add to cart
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">
+            Classic Handbag
+          </div>
+          <div>
+            <div class="product-name">Classic Handbag</div>
+            <div class="product-desc">
+              Elegant handbag, fits phone, purse and essentials.
+            </div>
+            <div class="product-bottom">
+              <div class="price">GHS 150<span>/ piece</span></div>
+              <button
+                class="btn-add"
+                data-name="Classic Handbag"
+                data-price="150"
+              >
+                Add to cart
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">
+            Sneakers (White)
+          </div>
+          <div>
+            <div class="product-name">White Casual Sneakers</div>
+            <div class="product-desc">
+              Comfortable sneakers, perfect for lectures and casual wear.
+            </div>
+            <div class="product-bottom">
+              <div class="price">GHS 220<span>/ pair</span></div>
+              <button
+                class="btn-add"
+                data-name="White Casual Sneakers"
+                data-price="220"
+              >
+                Add to cart
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">
+            Accessory Set
+          </div>
+          <div>
+            <div class="product-name">Gold Accessory Set</div>
+            <div class="product-desc">
+              Necklace and earrings set to complete your outfit.
+            </div>
+            <div class="product-bottom">
+              <div class="price">GHS 95<span>/ set</span></div>
+              <button
+                class="btn-add"
+                data-name="Gold Accessory Set"
+                data-price="95"
+              >
+                Add to cart
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="cart">
+      <div class="cart-header">
+        <div class="cart-title">Your cart (GHS)</div>
+        <button class="cart-btn" onclick="clearCart()">✕</button>
+      </div>
+      <div class="cart-body" id="cart-items">
+        <div class="cart-empty">Your cart is empty. Start adding items 🛒</div>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-row">
+          <span>Subtotal</span>
+          <strong id="cart-subtotal">GHS 0.00</strong>
+        </div>
+        <div class="cart-row">
+          <span>Estimated delivery</span>
+          <span id="cart-delivery">GHS 0.00</span>
+        </div>
+        <div class="cart-row">
+          <strong>Total</strong>
+          <strong id="cart-total">GHS 0.00</strong>
+        </div>
+        <button class="btn-checkout" onclick="openCheckout()">
+         Checkout with MoMo
+        </button>
+
+        </button>
+        <p class="note">
+          * Demo only. Payments are not real. Prices are displayed in Ghana
+          cedis (GHS).
+        </p>
+      </div>
+    </aside>
+  </main>
+  
+
+
+  <footer id="contact" style="padding: 20px 40px 30px; font-size: 0.8rem; color: #666;">
+    ZEE'S COLLECTION • Contact: 0533913702 • Instagram: @Bint_khuzayma LOCATION: UCC Campus, Ghana
+  </footer>
+
+  <script>
+    const cart = [];
+
+    function scrollToShop() {
+      document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updateCartDisplay() {
+      const cartItemsContainer = document.getElementById("cart-items");
+      const cartCountSpan = document.getElementById("cart-count");
+      const subtotalSpan = document.getElementById("cart-subtotal");
+      const deliverySpan = document.getElementById("cart-delivery");
+      const totalSpan = document.getElementById("cart-total");
+
+      cartItemsContainer.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML =
+          '<div class="cart-empty">Your cart is empty. Start adding items 🛒</div>';
+        cartCountSpan.textContent = "0";
+        subtotalSpan.textContent = "GHS 0.00";
+        deliverySpan.textContent = "GHS 0.00";
+        totalSpan.textContent = "GHS 0.00";
+        return;
+      }
+
+      let subtotal = 0;
+      let itemCount = 0;
+
+      cart.forEach((item, index) => {
+        subtotal += item.price * item.qty;
+        itemCount += item.qty;
+
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-qty">Qty: ${item.qty}</div>
+          </div>
+          <div>
+            <div class="cart-item-price">GHS ${(item.price * item.qty).toFixed(2)}</div>
+            <div class="cart-item-actions">
+              <button class="cart-btn" onclick="changeQty(${index}, -1)">-</button>
+              <button class="cart-btn" onclick="changeQty(${index}, 1)">+</button>
+            </div>
+          </div>
+        `;
+        cartItemsContainer.appendChild(div);
+      });
+
+      const delivery = subtotal > 0 ? (subtotal >= 250 ? 0 : 20) : 0;
+      const total = subtotal + delivery;
+
+      cartCountSpan.textContent = itemCount;
+      subtotalSpan.textContent = "GHS " + subtotal.toFixed(2);
+      deliverySpan.textContent = "GHS " + delivery.toFixed(2);
+      totalSpan.textContent = "GHS " + total.toFixed(2);
+    }
+
+    function addToCart(name, price) {
+      const existing = cart.find((item) => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, price: Number(price), qty: 1 });
+      }
+      updateCartDisplay();
+    }
+
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartDisplay();
+    }
+
+    function clearCart() {
+      cart.length = 0;
+      updateCartDisplay();
+    }
+
+    function fakeCheckout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty. Add something from ZEE'S COLLECTION first ");
+        return;
+      }
+      alert("This is a demo checkout for ZEE'S COLLECTION.\nPayments in Ghana cedis (GHS) would be processed here in a real site.");
+    }
+
+    document.querySelectorAll(".btn-add").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.getAttribute("data-name");
+        const price = btn.getAttribute("data-price");
+        addToCart(name, price);
+      });
+    });
+
+    updateCartDisplay();
+    function openCheckout() {
+  if (cart.length === 0) {
+    alert("Your cart is empty first ");
+    return;
+  }
+  document.getElementById("checkout-backdrop").classList.add("show");
+}
+
+function closeCheckout() {
+  document.getElementById("checkout-backdrop").classList.remove("show");
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+
+  const name = fullName.value;
+  const phone = phone.value;
+  const location = location.value;
+
+  alert("Order received by ZEE'S COLLECTION ");
+
+  closeCheckout();
+  clearCart();
+}
+
+  </script>
+</body>
+</html>
+```
